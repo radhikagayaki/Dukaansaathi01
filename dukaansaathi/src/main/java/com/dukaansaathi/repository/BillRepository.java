@@ -1,0 +1,3 @@
+package com.dukaansaathi.repository;
+import java.time.LocalDateTime; import java.util.*; import org.springframework.data.mongodb.repository.MongoRepository; import com.dukaansaathi.model.Bill;
+public interface BillRepository extends MongoRepository<Bill,String> { List<Bill> findByOwnerId(String ownerId); Optional<Bill> findByIdAndOwnerId(String id,String ownerId); List<Bill> findByOwnerIdAndPaymentStatusIgnoreCase(String ownerId,String status); List<Bill> findByOwnerIdAndCustomerPhone(String ownerId,String phone); List<Bill> findByOwnerIdAndCreatedAtBetween(String ownerId,LocalDateTime start,LocalDateTime end); }

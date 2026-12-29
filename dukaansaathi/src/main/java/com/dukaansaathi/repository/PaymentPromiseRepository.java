@@ -1,0 +1,3 @@
+package com.dukaansaathi.repository;
+import java.time.LocalDate; import java.util.*; import org.springframework.data.mongodb.repository.MongoRepository; import com.dukaansaathi.model.PaymentPromise;
+public interface PaymentPromiseRepository extends MongoRepository<PaymentPromise,String> { List<PaymentPromise> findByOwnerId(String ownerId); Optional<PaymentPromise> findByIdAndOwnerId(String id,String ownerId); List<PaymentPromise> findByOwnerIdAndStatus(String ownerId,String status); List<PaymentPromise> findByOwnerIdAndStatusAndPromisedDateLessThanEqual(String ownerId,String status,LocalDate date); List<PaymentPromise> findByOwnerIdAndCustomerPhone(String ownerId,String phone); List<PaymentPromise> findByOwnerIdAndBillId(String ownerId,String billId); }

@@ -1,0 +1,3 @@
+package com.dukaansaathi.repository;
+import java.time.LocalDate; import java.util.*; import org.springframework.data.mongodb.repository.MongoRepository; import com.dukaansaathi.model.StockBatch;
+public interface StockBatchRepository extends MongoRepository<StockBatch,String> { List<StockBatch> findByOwnerId(String ownerId); List<StockBatch> findByOwnerIdAndProductId(String ownerId,String productId); Optional<StockBatch> findByIdAndOwnerId(String id,String ownerId); List<StockBatch> findByOwnerIdAndExpiryDateBefore(String ownerId,LocalDate date); List<StockBatch> findByOwnerIdAndExpiryDateBetween(String ownerId,LocalDate start,LocalDate end); }

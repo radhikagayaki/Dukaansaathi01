@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Dukaansaathi</title>
+
+<style>
+:root {
+    --navy: #172554;
+    --blue: #2563eb;
+    --bg: #f4f7fb;
+    --ink: #172033;
+    --muted: #64748b;
+    --red: #dc2626;
+    --orange: #ea580c;
+    --green: #15803d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: Arial, sans-serif;
+    color: var(--ink);
+}
+
+/* TOP NAVIGATION */
+
+header {
+    width: 100%;
+    background: var(--navy);
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    margin: 0;
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+nav a {
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+nav a:hover,
+nav a.active {
+    color: white;
+    border-bottom: 2px solid white;
+}
+
+/* MAIN CONTENT */
+
+main {
+    width: 100%;
+    max-width: 1150px;
+    margin: 28px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 18px #17255412;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+}
+
+h3 {
+    margin-top: 0;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* STATISTICS GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+}
+
+.stat {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 10px;
+    color: var(--blue);
+}
+
+.notice {
+    padding: 10px;
+    background: #eff6ff;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+/* EXPIRY ALERTS */
+
+.expiry-card {
+    border-left: 5px solid var(--red);
+}
+
+.expiring-card {
+    border-left: 5px solid var(--orange);
+}
+
+.expiry-card .stat {
+    color: var(--red);
+}
+
+.expiring-card .stat {
+    color: var(--orange);
+}
+
+.alert-list {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.alert-item {
+    padding: 9px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.alert-item:last-child {
+    border-bottom: none;
+}
+
+.alert-item strong {
+    display: block;
+}
+
+.alert-item small {
+    color: var(--muted);
+}
+
+/* BUTTONS */
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.secondary {
+    background: #475569;
+}
+
+.success-text {
+    color: var(--green);
+}
+
+.error-text {
+    color: var(--red);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width: 700px) {
+    header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    nav {
+        gap: 10px 14px;
+    }
+
+    main {
+        margin-top: 20px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .stat {
+        font-size: 25px;
+    }
+}
+
+@media(max-width: 400px) {
+    nav a {
+        font-size: 13px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION -->
+
+<header>
+    <h2>🛍️ Dukaansaathi</h2>
+
+    <nav>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="billing.html">Billing</a>
+        <a href="payments.html">Payments</a>
+        <a href="customers.html">Customers</a>
+        <a href="reports.html">Reports</a>
+        <a href="expiry.html">Expiry Management</a>
+    </nav>
+</header>
+
+<!-- MAIN DASHBOARD CONTENT -->
+
+<main>
+
+    <!-- SHOP OVERVIEW -->
+
+    <section class="card">
+
+        <h1>Shop Overview</h1>
+
+        <p class="muted">
+            Your daily business at a glance.
+        </p>
+
+        <div id="message" class="notice">
+            Connecting to Dukaansaathi API...
+        </div>
+
+    </section>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <section class="grid">
+
+        <div class="card">
+            Products
+            <div class="stat" id="products">—</div>
+        </div>
+
+        <div class="card">
+            Bills
+            <div class="stat" id="bills">—</div>
+        </div>
+
+        <div class="card">
+            Paid Sales
+            <div class="stat" id="sales">—</div>
+        </div>
+
+        <div class="card">
+            Pending Amount
+            <div class="stat" id="pending">—</div>
+        </div>
+
+    </section>
+
+    <!-- EXPIRY ALERTS -->
+
+    <section class="card">
+
+        <h1>📅 Expiry Alerts</h1>
+
+        <p class="muted">
+            Monitor expired stock and products approaching their expiry dates.
+        </p>
+
+        <div class="grid">
+
+            <!-- EXPIRED STOCK -->
+
+            <div class="card expiry-card">
+
+                <h3>🔴 Expired Stock</h3>
+
+                <div class="stat" id="expiredCount">—</div>
+
+                <p class="muted">Expired batches</p>
+
+                <div id="expiredList" class="alert-list">
+                    Loading expired stock...
+                </div>
+
+            </div>
+
+            <!-- EXPIRING SOON -->
+
+            <div class="card expiring-card">
+
+                <h3>🟠 Expiring Soon</h3>
+
+                <div class="stat" id="expiringCount">—</div>
+
+                <p class="muted">Expiring within 30 days</p>
+
+                <div id="expiringList" class="alert-list">
+                    Loading upcoming expiry...
+                </div>
+
+            </div>
+
+        </div>
+
+        <button onclick="window.location.href='expiry.html'">
+            Manage Expiry →
+        </button>
+
+    </section>
+
+</main>
+
+<script>
+
+const API = 'http://localhost:8081/api';
+
+// API REQUEST FUNCTION
+
+async function request(path, options = {}) {
+
+    const response = await fetch(API + path, {
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        ...options
+    });
+
+    if (!response.ok) {
+
+        let error = 'Request failed: ' + response.status;
+
+        try {
+            const data = await response.json();
+            error = data.error || data.message || error;
+        } catch (e) {
+            // Keep default error message.
+        }
+
+        throw new Error(error);
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    const text = await response.text();
+
+    return text ? JSON.parse(text) : null;
+}
+
+// FORMAT MONEY
+
+function money(amount) {
+    return '₹' + Number(amount || 0).toFixed(2);
+}
+
+// DASHBOARD MESSAGE
+
+function msg(message) {
+    document.getElementById('message').textContent = message;
+}
+
+// ESCAPE HTML
+
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+
+}
+
+// LOAD DASHBOARD STATISTICS
+
+async function load() {
+
+    try {
+
+        const data = await request('/dashboard');
+
+        document.getElementById('products').textContent =
+            data.productCount ?? 0;
+
+        document.getElementById('bills').textContent =
+            data.billCount ?? 0;
+
+        document.getElementById('sales').textContent =
+            money(data.paidSales);
+
+        document.getElementById('pending').textContent =
+            money(data.pendingAmount);
+
+        msg('Dashboard updated successfully.');
+
+    } catch (error) {
+
+        msg(
+            error.message +
+            ' — Ensure Spring Boot and MongoDB are running.'
+        );
+
+    }
+}
+
+// DISPLAY EXPIRY BATCHES
+
+function renderExpiryList(batches, containerId, emptyMessage) {
+
+    const container = document.getElementById(containerId);
+
+    if (!Array.isArray(batches) || batches.length === 0) {
+
+        container.innerHTML =
+            `<p class="success-text">${emptyMessage}</p>`;
+
+        return;
+    }
+
+    container.innerHTML = batches.map(batch => {
+
+        const expiry = batch.expiryDate
+            ? new Date(batch.expiryDate + 'T00:00:00')
+                .toLocaleDateString('en-IN')
+            : 'Not specified';
+
+        const name = escapeHTML(
+            batch.productName || 'Unknown product'
+        );
+
+        const quantity = escapeHTML(
+            Number(batch.quantity || 0)
+        );
+
+        return `
+            <div class="alert-item">
+                <strong>${name}</strong>
+                <small>
+                    Quantity: ${quantity}
+                    | Expiry: ${escapeHTML(expiry)}
+                </small>
+            </div>
+        `;
+
+    }).join('');
+
+}
+
+// LOAD EXPIRY ALERTS
+
+async function loadExpiryAlerts() {
+
+    const expiredCount =
+        document.getElementById('expiredCount');
+
+    const expiringCount =
+        document.getElementById('expiringCount');
+
+    try {
+
+        const [expired, expiring] = await Promise.all([
+            request('/stock-batches/expired'),
+            request('/stock-batches/expiring')
+        ]);
+
+        const expiredBatches =
+            Array.isArray(expired) ? expired : [];
+
+        const expiringBatches =
+            Array.isArray(expiring) ? expiring : [];
+
+        expiredCount.textContent =
+            expiredBatches.length;
+
+        expiringCount.textContent =
+            expiringBatches.length;
+
+        renderExpiryList(
+            expiredBatches,
+            'expiredList',
+            'No expired stock.'
+        );
+
+        renderExpiryList(
+            expiringBatches,
+            'expiringList',
+            'No products expiring within 30 days.'
+        );
+
+    } catch (error) {
+
+        expiredCount.textContent = '!';
+        expiringCount.textContent = '!';
+
+        document.getElementById('expiredList').textContent =
+            'Unable to load expired stock.';
+
+        document.getElementById('expiringList').textContent =
+            'Unable to load upcoming expiry information.';
+
+        console.error('Expiry alert error:', error);
+
+    }
+
+}
+
+// INITIALIZE DASHBOARD
+
+async function initializeDashboard() {
+
+    await Promise.all([
+        load(),
+        loadExpiryAlerts()
+    ]);
+
+}
+
+initializeDashboard();
+
+</script>
+
+</body>
+</html>

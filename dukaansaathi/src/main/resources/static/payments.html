@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments | Dukaansaathi</title>
+
+<style>
+:root {
+    --navy: #172554;
+    --blue: #2563eb;
+    --bg: #f4f7fb;
+    --ink: #172033;
+    --muted: #64748b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: Arial, sans-serif;
+    color: var(--ink);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+nav a:hover,
+nav a.active {
+    color: white;
+    border-bottom: 2px solid white;
+}
+
+main {
+    max-width: 1150px;
+    margin: 28px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 18px #17255412;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.notice {
+    padding: 12px;
+    background: #eff6ff;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.notice.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.notice.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+    margin: 4px 4px 4px 0;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.right {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    min-width: 650px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+}
+
+@media(max-width: 600px) {
+    header {
+        align-items: flex-start;
+    }
+
+    nav {
+        gap: 10px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🛍️ Dukaansaathi</h2>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="billing.html">Billing</a>
+        <a href="payments.html" class="active">Payments</a>
+        <a href="customers.html">Customers</a>
+        <a href="reports.html">Reports</a>
+        <a href="expiry.html">Expiry Management</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="card">
+
+        <h1>Pending Payments</h1>
+
+        <p class="muted">
+            Track customer credit and mark bills as paid when money is received.
+        </p>
+
+        <div id="message" class="notice">
+            Loading pending payments...
+        </div>
+
+        <div class="right">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="rows">
+                    <tr>
+                        <td colspan="5">Loading payments...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+const API = 'http://localhost:8081/api';
+
+const rows = document.getElementById('rows');
+const message = document.getElementById('message');
+
+async function request(path, options = {}) {
+
+    const response = await fetch(API + path, {
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        ...options
+    });
+
+    if (!response.ok) {
+
+        let errorMessage = 'Request failed: ' + response.status;
+
+        try {
+            const errorData = await response.json();
+            errorMessage = errorData.error || errorData.message || errorMessage;
+        } catch (e) {
+            // Keep the default error message.
+        }
+
+        throw new Error(errorMessage);
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    const text = await response.text();
+
+    return text ? JSON.parse(text) : null;
+}
+
+function money(amount) {
+    return '₹' + Number(amount || 0).toFixed(2);
+}
+
+function showMessage(text, type = 'notice') {
+
+    message.textContent = text;
+    message.className = 'notice';
+
+    if (type === 'error') {
+        message.classList.add('error');
+    }
+
+    if (type === 'success') {
+        message.classList.add('success');
+    }
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+async function load() {
+
+    rows.innerHTML = `
+        <tr>
+            <td colspan="5">Loading pending payments...</td>
+        </tr>
+    `;
+
+    try {
+
+        const list = await request('/bills/unpaid');
+
+        if (!Array.isArray(list) || list.length === 0) {
+
+            rows.innerHTML = `
+                <tr>
+                    <td colspan="5">No pending payments.</td>
+                </tr>
+            `;
+
+            showMessage('All payments are up to date.');
+            return;
+        }
+
+        rows.innerHTML = list.map(bill => {
+
+            const billId = escapeHTML(bill.id);
+            const customer = escapeHTML(bill.customerName || 'Walk-in');
+            const date = escapeHTML(bill.createdAt || '');
+
+            return `
+                <tr>
+                    <td>${billId}</td>
+                    <td>${customer}</td>
+                    <td>${date}</td>
+                    <td>${money(bill.creditAmount)}</td>
+                    <td>
+                        <button
+                            type="button"
+                            onclick="markPaid('${billId}')">
+                            Mark Paid
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        }).join('');
+
+        showMessage('Pending payments loaded successfully.');
+
+    } catch (error) {
+
+        rows.innerHTML = `
+            <tr>
+                <td colspan="5">Unable to load pending payments.</td>
+            </tr>
+        `;
+
+        showMessage(error.message, 'error');
+    }
+}
+
+async function markPaid(id) {
+
+    if (!confirm('Are you sure you want to mark this bill as fully paid?')) {
+        return;
+    }
+
+    try {
+
+        await request('/bills/' + encodeURIComponent(id) + '/status', {
+            method: 'PATCH',
+            body: JSON.stringify({
+                paymentStatus: 'PAID'
+            })
+        });
+
+        showMessage('Payment status updated successfully.', 'success');
+
+        await load();
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+    }
+}
+
+load();
+
+</script>
+
+</body>
+</html>

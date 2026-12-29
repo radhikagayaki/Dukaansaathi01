@@ -1,0 +1,811 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expiry Management | Dukaansaathi</title>
+
+<style>
+:root {
+    --navy: #172554;
+    --blue: #2563eb;
+    --bg: #f4f7fb;
+    --ink: #172033;
+    --muted: #64748b;
+    --green: #16a34a;
+    --red: #dc2626;
+    --orange: #ea580c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: Arial, sans-serif;
+    color: var(--ink);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+nav a:hover,
+nav a.active {
+    color: white;
+    border-bottom: 2px solid white;
+}
+
+main {
+    max-width: 1200px;
+    margin: 28px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 18px #17255412;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+}
+
+h2 {
+    font-size: 20px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    border-left: 5px solid var(--blue);
+}
+
+.stat {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 10px;
+    color: var(--blue);
+}
+
+.stat-card.expired {
+    border-left-color: var(--red);
+}
+
+.stat-card.expired .stat {
+    color: var(--red);
+}
+
+.stat-card.soon {
+    border-left-color: var(--orange);
+}
+
+.stat-card.soon .stat {
+    color: var(--orange);
+}
+
+.stat-card.safe {
+    border-left-color: var(--green);
+}
+
+.stat-card.safe .stat {
+    color: var(--green);
+}
+
+input,
+select {
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    width: 100%;
+    margin: 5px 0 12px;
+    background: white;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    margin: 4px 4px 4px 0;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.rowform {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.notice {
+    padding: 12px;
+    background: #eff6ff;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.right {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    min-width: 650px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status.expired {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status.soon {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.status.safe {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.none {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+@media(max-width: 650px) {
+    header {
+        align-items: flex-start;
+    }
+
+    nav {
+        gap: 10px;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🛍️ Dukaansaathi</h2>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="billing.html">Billing</a>
+        <a href="payments.html">Payments</a>
+        <a href="customers.html">Customers</a>
+        <a href="reports.html">Reports</a>
+        <a href="expiry.html" class="active">Expiry Management</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="card">
+        <h1>Expiry Management</h1>
+        <p class="muted">
+            Track product batches, monitor expiry dates and manage stock safely.
+        </p>
+        <div id="message" class="notice">
+            Loading expiry information...
+        </div>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="grid">
+
+        <div class="card stat-card">
+            <div class="muted">Total Batches</div>
+            <div class="stat" id="totalBatches">0</div>
+        </div>
+
+        <div class="card stat-card expired">
+            <div class="muted">Expired Batches</div>
+            <div class="stat" id="expiredBatches">0</div>
+        </div>
+
+        <div class="card stat-card soon">
+            <div class="muted">Expiring Soon</div>
+            <div class="stat" id="soonBatches">0</div>
+        </div>
+
+        <div class="card stat-card safe">
+            <div class="muted">Safe Batches</div>
+            <div class="stat" id="safeBatches">0</div>
+        </div>
+
+    </section>
+
+    <!-- ADD STOCK BATCH -->
+
+    <section class="card">
+
+        <h2>Add New Stock Batch</h2>
+
+        <p class="muted">
+            Record each new stock purchase separately to track its expiry date.
+        </p>
+
+        <form id="batchForm" class="rowform">
+
+            <div>
+                <label for="productId">Select Product</label>
+                <select id="productId" required>
+                    <option value="">Loading products...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="quantity">Received Quantity</label>
+                <input
+                    type="number"
+                    id="quantity"
+                    min="0.01"
+                    step="any"
+                    placeholder="Enter quantity"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="purchaseDate">Purchase Date</label>
+                <input
+                    type="date"
+                    id="purchaseDate"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="expiryDate">Expiry Date (Optional)</label>
+                <input
+                    type="date"
+                    id="expiryDate"
+                >
+            </div>
+
+            <div>
+                <button type="submit">+ Add Stock Batch</button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- BATCH TABLE -->
+
+    <section class="card">
+
+        <h2>Stock Batch Details</h2>
+
+        <p class="muted">
+            Search and filter your stock batches according to expiry status.
+        </p>
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="search"
+                placeholder="Search product name..."
+            >
+
+            <select id="statusFilter">
+                <option value="ALL">All Batches</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="SOON">Expiring Soon</option>
+                <option value="SAFE">Safe</option>
+                <option value="NO_EXPIRY">No Expiry Date</option>
+            </select>
+
+        </div>
+
+        <div class="right">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Purchase Date</th>
+                        <th>Expiry Date</th>
+                        <th>Remaining Days</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="batchRows">
+                    <tr>
+                        <td colspan="6">Loading batches...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+const API = 'http://localhost:8081/api';
+
+const batchForm = document.getElementById('batchForm');
+const productSelect = document.getElementById('productId');
+const quantityInput = document.getElementById('quantity');
+const purchaseDateInput = document.getElementById('purchaseDate');
+const expiryDateInput = document.getElementById('expiryDate');
+
+const message = document.getElementById('message');
+const batchRows = document.getElementById('batchRows');
+const searchInput = document.getElementById('search');
+const statusFilter = document.getElementById('statusFilter');
+
+let batches = [];
+
+function todayString() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+purchaseDateInput.value = todayString();
+
+async function request(path, options = {}) {
+
+    const response = await fetch(API + path, {
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        ...options
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Request failed: ' + response.status);
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    const text = await response.text();
+
+    return text ? JSON.parse(text) : null;
+}
+
+function showMessage(text, type = 'notice') {
+
+    message.textContent = text;
+    message.className = 'notice';
+
+    if (type === 'error') {
+        message.classList.add('error');
+    }
+
+    if (type === 'success') {
+        message.classList.add('success');
+    }
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+function formatDate(date) {
+
+    if (!date) {
+        return '-';
+    }
+
+    const parts = date.split('-');
+
+    if (parts.length !== 3) {
+        return date;
+    }
+
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
+function getExpiryStatus(expiryDate) {
+
+    if (!expiryDate) {
+        return {
+            type: 'NO_EXPIRY',
+            label: 'No Expiry',
+            days: null
+        };
+    }
+
+    const today = todayString();
+
+    const todayDate = new Date(today + 'T00:00:00');
+    const expiry = new Date(expiryDate + 'T00:00:00');
+
+    const days = Math.round(
+        (expiry - todayDate) / (1000 * 60 * 60 * 24)
+    );
+
+    if (days < 0) {
+        return {
+            type: 'EXPIRED',
+            label: 'Expired',
+            days
+        };
+    }
+
+    if (days <= 30) {
+        return {
+            type: 'SOON',
+            label: 'Expiring Soon',
+            days
+        };
+    }
+
+    return {
+        type: 'SAFE',
+        label: 'Safe',
+        days
+    };
+}
+
+async function loadProducts() {
+
+    try {
+
+        const products = await request('/products');
+
+        productSelect.innerHTML =
+            '<option value="">Select Product</option>';
+
+        products.forEach(product => {
+
+            const option = document.createElement('option');
+
+            option.value = product.id;
+            option.textContent =
+                `${product.productName} (Current Stock: ${product.quantity ?? 0})`;
+
+            productSelect.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        productSelect.innerHTML =
+            '<option value="">Unable to load products</option>';
+
+        showMessage(
+            'Could not load products: ' + error.message,
+            'error'
+        );
+    }
+}
+
+async function loadBatches() {
+
+    try {
+
+        batches = await request('/stock-batches') || [];
+
+        updateStatistics();
+        displayBatches();
+
+    } catch (error) {
+
+        batchRows.innerHTML =
+            `<tr><td colspan="6">Could not load batches: ${escapeHTML(error.message)}</td></tr>`;
+
+        showMessage(
+            'Could not load stock batches. Check whether the backend is running.',
+            'error'
+        );
+    }
+}
+
+function updateStatistics() {
+
+    let expired = 0;
+    let soon = 0;
+    let safe = 0;
+
+    batches.forEach(batch => {
+
+        const status = getExpiryStatus(batch.expiryDate);
+
+        if (status.type === 'EXPIRED') {
+            expired++;
+        } else if (status.type === 'SOON') {
+            soon++;
+        } else if (status.type === 'SAFE') {
+            safe++;
+        }
+
+    });
+
+    document.getElementById('totalBatches').textContent =
+        batches.length;
+
+    document.getElementById('expiredBatches').textContent =
+        expired;
+
+    document.getElementById('soonBatches').textContent =
+        soon;
+
+    document.getElementById('safeBatches').textContent =
+        safe;
+}
+
+function displayBatches() {
+
+    const search = searchInput.value.trim().toLowerCase();
+    const filter = statusFilter.value;
+
+    const filtered = batches.filter(batch => {
+
+        const productName =
+            (batch.productName || '').toLowerCase();
+
+        const status = getExpiryStatus(batch.expiryDate);
+
+        const matchesSearch = productName.includes(search);
+
+        const matchesFilter =
+            filter === 'ALL' || status.type === filter;
+
+        return matchesSearch && matchesFilter;
+
+    });
+
+    if (filtered.length === 0) {
+
+        batchRows.innerHTML = `
+            <tr>
+                <td colspan="6">No matching stock batches found.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    batchRows.innerHTML = filtered.map(batch => {
+
+        const status = getExpiryStatus(batch.expiryDate);
+
+        let remainingDays = '-';
+
+        if (status.days !== null) {
+
+            if (status.days < 0) {
+                remainingDays = `${Math.abs(status.days)} days ago`;
+            } else if (status.days === 0) {
+                remainingDays = 'Today';
+            } else {
+                remainingDays = `${status.days} days`;
+            }
+        }
+
+        let statusClass = 'none';
+
+        if (status.type === 'EXPIRED') {
+            statusClass = 'expired';
+        } else if (status.type === 'SOON') {
+            statusClass = 'soon';
+        } else if (status.type === 'SAFE') {
+            statusClass = 'safe';
+        }
+
+        return `
+            <tr>
+                <td>${escapeHTML(batch.productName || '-')}</td>
+                <td>${escapeHTML(batch.quantity)}</td>
+                <td>${escapeHTML(formatDate(batch.purchaseDate))}</td>
+                <td>${escapeHTML(formatDate(batch.expiryDate))}</td>
+                <td>${escapeHTML(remainingDays)}</td>
+                <td>
+                    <span class="status ${statusClass}">
+                        ${status.label}
+                    </span>
+                </td>
+            </tr>
+        `;
+
+    }).join('');
+}
+
+batchForm.addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+    const productId = productSelect.value;
+    const quantity = Number(quantityInput.value);
+    const purchaseDate = purchaseDateInput.value;
+    const expiryDate = expiryDateInput.value;
+
+    if (!productId) {
+        showMessage('Please select a product.', 'error');
+        return;
+    }
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+        showMessage('Please enter a valid quantity.', 'error');
+        return;
+    }
+
+    if (!purchaseDate) {
+        showMessage('Please enter the purchase date.', 'error');
+        return;
+    }
+
+    if (expiryDate && expiryDate < purchaseDate) {
+        showMessage(
+            'Expiry date cannot be before purchase date.',
+            'error'
+        );
+        return;
+    }
+
+    const batchData = {
+        productId: productId,
+        quantity: quantity,
+        purchaseDate: purchaseDate,
+        expiryDate: expiryDate || null
+    };
+
+    try {
+
+        await request('/stock-batches', {
+            method: 'POST',
+            body: JSON.stringify(batchData)
+        });
+
+        showMessage(
+            'Stock batch added successfully! Product stock has been updated.',
+            'success'
+        );
+
+        batchForm.reset();
+        purchaseDateInput.value = todayString();
+
+        await loadProducts();
+        await loadBatches();
+
+    } catch (error) {
+
+        showMessage(
+            'Unable to add stock batch: ' + error.message,
+            'error'
+        );
+    }
+});
+
+searchInput.addEventListener('input', displayBatches);
+
+statusFilter.addEventListener('change', displayBatches);
+
+async function initializePage() {
+
+    await loadProducts();
+    await loadBatches();
+
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>
